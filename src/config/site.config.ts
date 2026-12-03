@@ -37,8 +37,8 @@ export const siteConfig = {
     copyright: "© 2026 Transportes Cordillera Limitada. Todos los derechos reservados.",
     logo: {
       /** Ruta opcional a logotipo personalizado (ej: "/images/logo.svg"). Si es null, se usa el isotipo SVG institucional. */
-      imageUrl: null as string | null,
-      alt: "Logotipo de Transportes Cordillera Limitada",
+      imageUrl: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/logo-cordillera.jpg` as string | null,
+      alt: "Logotipo oficial de Transportes Cordillera Limitada",
     },
   },
 

@@ -11,13 +11,17 @@ export function BrandLogo({ variant = "dark", className = "" }: BrandLogoProps) 
 
   if (siteConfig.company.logo.imageUrl) {
     return (
-      <div className={`flex items-center gap-3 ${className}`}>
+      <div
+        className={`flex items-center gap-3 ${
+          isLight ? "rounded-xl bg-white px-3 py-2 shadow-sm" : ""
+        } ${className}`}
+      >
         <Image
           src={siteConfig.company.logo.imageUrl}
           alt={siteConfig.company.logo.alt}
-          width={180}
-          height={48}
-          className="h-10 w-auto object-contain"
+          width={220}
+          height={64}
+          className="h-11 w-auto object-contain sm:h-12"
           priority
         />
       </div>
