@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sitio Web Institucional — Transportes Cordillera Limitada
 
-## Getting Started
+Sitio web institucional tipo Landing Page corporativa desarrollado para **Transportes Cordillera Limitada**, empresa operadora de los **recorridos 600** del sistema de transporte público **Trans O’Higgins** en la Región del Libertador General Bernardo O’Higgins, Chile.
 
-First, run the development server:
+## Tecnologías utilizadas
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Next.js (App Router)**
+- **React & TypeScript**
+- **Tailwind CSS v4**
+- **Lucide React** (iconografía moderna y consistente)
+- **SEO Técnico integrado**: Metadatos, Open Graph, JSON-LD (`Organization`), `sitemap.xml` y `robots.txt`
+
+## Estructura del proyecto
+
+```text
+transportes-cordillera/
+├── public/
+│   └── images/                # Fotografías de transporte público urbano
+├── src/
+│   ├── app/
+│   │   ├── globals.css        # Paleta corporativa y estilos base
+│   │   ├── layout.tsx         # Layout raíz, tipografía, SEO y JSON-LD
+│   │   ├── page.tsx           # Landing page institucional completa
+│   │   ├── robots.ts          # Generación automática de /robots.txt
+│   │   └── sitemap.ts         # Generación automática de /sitemap.xml
+│   ├── components/            # Componentes modulares y reutilizables
+│   │   ├── BrandLogo.tsx
+│   │   ├── Header.tsx
+│   │   ├── HeroSection.tsx
+│   │   ├── HistorySection.tsx
+│   │   ├── MissionValuesSection.tsx
+│   │   ├── RoutesSection.tsx
+│   │   ├── CommitmentSection.tsx
+│   │   ├── SocialSection.tsx
+│   │   ├── ContactSection.tsx
+│   │   ├── Footer.tsx
+│   │   └── WhatsAppFloat.tsx
+│   └── config/
+│       └── site.config.ts     # Configuración centralizada de todo el sitio
+├── .env.example               # Plantilla de variables de entorno
+└── package.json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Instalación y ejecución local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. **Configurar variables de entorno (opcional):**
+   Copia `.env.example` a `.env.local` y completa los enlaces oficiales:
+   ```bash
+   cp .env.example .env.local
+   ```
 
-## Learn More
+3. **Iniciar servidor de desarrollo:**
+   ```bash
+   npm run dev
+   ```
+   Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
-To learn more about Next.js, take a look at the following resources:
+4. **Compilar para producción:**
+   ```bash
+   npm run build
+   npm run start
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Configuración centralizada
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Toda la información institucional, colores corporativos, fotografías, redes sociales, datos de contacto, recorridos 600 y enlaces de mapas se administran desde:
 
-## Deploy on Vercel
+- [`src/config/site.config.ts`](src/config/site.config.ts)
+- Variables de entorno en `.env.local` (ver [`.env.example`](.env.example))
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Cómo actualizar los recorridos 600 y mapas
+- Edita el arreglo `routes.services` en `src/config/site.config.ts` para agregar los códigos confirmados, nombres oficiales y descripciones de cada servicio.
+- Configura las variables `NEXT_PUBLIC_ROUTE_*_OUTBOUND_URL`, `NEXT_PUBLIC_ROUTE_*_RETURN_URL` y `NEXT_PUBLIC_ROUTE_*_MAP_URL` para activar los botones de ida, regreso y mapa.
+- Para el mapa interactivo embebido, define `NEXT_PUBLIC_ROUTES_MAP_EMBED_URL` con la URL de inserción de Google My Maps o del visor oficial.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Cómo actualizar logotipo y fotografías
+- Para usar un logotipo propio en imagen o SVG, colócalo en `public/images/` y actualiza `company.logo.imageUrl` en `src/config/site.config.ts`.
+- Las fotografías principales están en `public/images/` (`hero-bus.jpg`, `community-bus.jpg`, `interior-bus.jpg`).
+
+## Despliegue en Vercel
+
+1. Sube este repositorio a GitHub, GitLab o Bitbucket.
+2. Importa el proyecto en [Vercel](https://vercel.com/new).
+3. Agrega las variables de entorno definidas en `.env.example` dentro de **Settings → Environment Variables**.
+4. Haz clic en **Deploy**. Vercel detectará Next.js automáticamente y optimizará imágenes, fuentes y rutas estáticas.
