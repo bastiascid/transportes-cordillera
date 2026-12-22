@@ -24,12 +24,6 @@ function SocialIcon({ id }: { id: SocialNetwork["id"] }) {
           <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.461 3.492 1.336 5.008L2 22l5.156-1.352c1.469.797 3.125 1.219 4.875 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.82 14.078c-.242.688-1.422 1.32-1.969 1.398-.5.07-.961.328-3.25-.625-2.75-1.148-4.516-3.961-4.656-4.148-.141-.188-1.117-1.484-1.117-2.836 0-1.352.703-2.016.953-2.289.25-.273.547-.344.727-.344.18 0 .367.008.523.016.172.008.398-.062.625.477.234.562.789 1.922.859 2.062.07.141.117.305.023.492-.094.188-.141.305-.281.469-.141.164-.297.367-.422.492-.141.141-.289.297-.125.578.164.281.734 1.211 1.578 1.961 1.086.969 2 1.273 2.281 1.414.281.141.445.117.609-.07.164-.188.703-.82.891-1.102.188-.281.375-.234.633-.141.258.094 1.633.773 1.914.914.281.141.469.211.539.328.07.117.07.688-.172 1.375z" />
         </svg>
       );
-    case "youtube":
-      return (
-        <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6" aria-hidden="true">
-          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-        </svg>
-      );
   }
 }
 
@@ -37,7 +31,6 @@ const brandStyles: Record<SocialNetwork["id"], string> = {
   facebook: "bg-[#1877F2]/10 text-[#1877F2] group-hover:bg-[#1877F2] group-hover:text-white",
   instagram: "bg-[#E4405F]/10 text-[#E4405F] group-hover:bg-[#E4405F] group-hover:text-white",
   whatsapp: "bg-[#25D366]/10 text-[#16A34A] group-hover:bg-[#25D366] group-hover:text-white",
-  youtube: "bg-[#FF0000]/10 text-[#DC2626] group-hover:bg-[#FF0000] group-hover:text-white",
 };
 
 export function SocialSection() {
@@ -97,7 +90,7 @@ export function SocialSection() {
           </div>
         )}
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {siteConfig.social.networks.map((network) => (
             <article
               key={network.id}

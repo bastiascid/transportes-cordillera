@@ -19,7 +19,7 @@ export interface RouteService {
 }
 
 export interface SocialNetwork {
-  id: "facebook" | "instagram" | "whatsapp" | "youtube";
+  id: "facebook" | "instagram" | "whatsapp";
   name: string;
   handleLabel: string;
   description: string;
@@ -419,14 +419,6 @@ export const siteConfig = {
           process.env.NEXT_PUBLIC_WHATSAPP_URL ||
           "https://wa.me/569319275716?text=Hola%2C%20me%20comunico%20desde%20el%20sitio%20web%20de%20Transportes%20Cordillera%20Limitada.",
         ctaLabel: "Escribir por WhatsApp",
-      },
-      {
-        id: "youtube",
-        name: "YouTube",
-        handleLabel: "Canal oficial (Opcional / Configurable)",
-        description: "Cápsulas informativas, novedades institucionales y material audiovisual.",
-        url: process.env.NEXT_PUBLIC_YOUTUBE_URL || null,
-        ctaLabel: "Visitar YouTube",
       },
     ] as SocialNetwork[],
     socialFeedEmbedUrl: process.env.NEXT_PUBLIC_SOCIAL_FEED_EMBED_URL || null,
