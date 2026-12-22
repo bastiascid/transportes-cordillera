@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://bastiascid.github.io/transportes-cordillera/sitemap.xml
