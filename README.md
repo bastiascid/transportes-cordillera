@@ -1,6 +1,6 @@
 # Sitio Web Institucional — Transportes Cordillera Limitada
 
-Sitio web institucional tipo Landing Page corporativa desarrollado para **Transportes Cordillera Limitada**, empresa operadora de los **recorridos 600** del sistema de transporte público **Trans O’Higgins** en la Región del Libertador General Bernardo O’Higgins, Chile.
+Sitio web institucional tipo Landing Page corporativa desarrollado para **Transportes Cordillera Limitada**, empresa operadora de los **recorridos 601, 602 y 603** del sistema de transporte público **Trans O’Higgins** en la Región del Libertador General Bernardo O’Higgins, Chile.
 
 ## Tecnologías utilizadas
 
@@ -29,6 +29,7 @@ transportes-cordillera/
 │   │   ├── HeroSection.tsx
 │   │   ├── HistorySection.tsx
 │   │   ├── MissionValuesSection.tsx
+│   │   ├── RouteMap.tsx
 │   │   ├── RoutesSection.tsx
 │   │   ├── CommitmentSection.tsx
 │   │   ├── SocialSection.tsx
@@ -53,6 +54,7 @@ transportes-cordillera/
    ```bash
    cp .env.example .env.local
    ```
+   *(En Windows CMD usa `copy .env.example .env.local`; en PowerShell `cp` funciona como alias de `Copy-Item`. Si PowerShell bloquea `npm.ps1`, ejecuta los comandos con `npm.cmd`.)*
 
 3. **Iniciar servidor de desarrollo:**
    ```bash
@@ -60,26 +62,30 @@ transportes-cordillera/
    ```
    Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
-4. **Compilar para producción:**
+4. **Compilar para producción (exportación estática):**
+   El proyecto está configurado con `output: "export"` en `next.config.ts`, por lo que `npm run build` genera los archivos estáticos en la carpeta `out/` (el comando `npm run start` no aplica a exportaciones estáticas).
    ```bash
    npm run build
-   npm run start
+   npx serve out
    ```
+   *(Si en algún momento necesitas un servidor Node.js con `npm run start`, elimina `output: "export"` de `next.config.ts`.)*
 
 ## Configuración centralizada
 
-Toda la información institucional, colores corporativos, fotografías, redes sociales, datos de contacto, recorridos 600 y enlaces de mapas se administran desde:
+Toda la información institucional, colores corporativos (`theme`), fotografías, redes sociales (incluyendo `sameAs` en JSON-LD), datos de contacto (incluyendo `streetAddress` en JSON-LD), recorridos 600 y enlaces de mapas se administran desde:
 
 - [`src/config/site.config.ts`](src/config/site.config.ts)
 - Variables de entorno en `.env.local` (ver [`.env.example`](.env.example))
 
-### Cómo actualizar los recorridos 600 y mapas
-- Edita el arreglo `routes.services` en `src/config/site.config.ts` para agregar los códigos confirmados, nombres oficiales y descripciones de cada servicio.
-- Configura las variables `NEXT_PUBLIC_ROUTE_*_OUTBOUND_URL`, `NEXT_PUBLIC_ROUTE_*_RETURN_URL` y `NEXT_PUBLIC_ROUTE_*_MAP_URL` para activar los botones de ida, regreso y mapa.
-- Para el mapa interactivo embebido, define `NEXT_PUBLIC_ROUTES_MAP_EMBED_URL` con la URL de inserción de Google My Maps o del visor oficial.
+> **Nota sobre `NEXT_PUBLIC_BASE_PATH`:** si despliegas bajo una subruta, recuerda anteponer ese prefijo en las rutas de imágenes o adaptar las etiquetas `<img>` para que resuelvan bajo dicha subruta.
+
+### Cómo actualizar los recorridos 601, 602 y 603 y el mapa interactivo
+- Los recorridos y sus trazados ya **no dependen de enlaces externos**: el mapa interactivo integrado (OpenStreetMap + Leaflet) y la lista de calles de ida/regreso se muestran directamente dentro de la página.
+- Edita el arreglo `routes.services` en `src/config/site.config.ts` para actualizar nombres, horarios, calles (`outboundStreets` / `returnStreets`) y coordenadas del trazado (`outboundPath` / `returnPath`) de cada servicio.
+- Opcionalmente, define `NEXT_PUBLIC_ROUTES_MAP_EMBED_URL` en `.env.local` si deseas habilitar además un botón con un visor embebido de Google My Maps.
 
 ### Cómo actualizar logotipo y fotografías
-- Para usar un logotipo propio en imagen o SVG, colócalo en `public/images/` y actualiza `company.logo.imageUrl` en `src/config/site.config.ts`.
+- El logotipo oficial de **Cordillera Bus** se encuentra en `public/images/logo-cordillera.jpg` y se configura en `company.logo.imageUrl` dentro de `src/config/site.config.ts`.
 - Las fotografías principales están en `public/images/` (`hero-bus.jpg`, `community-bus.jpg`, `interior-bus.jpg`).
 
 ## Despliegue en Vercel

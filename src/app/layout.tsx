@@ -74,12 +74,24 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const sameAs = siteConfig.social.networks
+    .map((n) => n.url)
+    .filter((url): url is string => Boolean(url));
+
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: siteConfig.company.name,
     url: siteConfig.seo.siteUrl,
     description: siteConfig.seo.description,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: siteConfig.company.streetAddress,
+      addressLocality: siteConfig.company.city,
+      addressRegion: siteConfig.company.region,
+      addressCountry: "CL",
+    },
+    sameAs,
     areaServed: {
       "@type": "AdministrativeArea",
       name: siteConfig.company.region,
