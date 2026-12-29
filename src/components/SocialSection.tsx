@@ -113,26 +113,40 @@ export function SocialSection() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleSocialClick(network)}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy shadow-xs ring-1 ring-slate-200 transition-colors hover:bg-brand-navy hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
-              >
-                <span>{network.ctaLabel}</span>
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </button>
+              {network.url ? (
+                <a
+                  href={network.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setNotice(null)}
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy shadow-xs ring-1 ring-slate-200 transition-colors hover:bg-brand-navy hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+                >
+                  <span>{network.ctaLabel}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleSocialClick(network)}
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy shadow-xs ring-1 ring-slate-200 transition-colors hover:bg-brand-navy hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+                >
+                  <span>{network.ctaLabel}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
             </article>
           ))}
         </div>
 
         {/* Optional Social Feed Embed Container */}
         {siteConfig.social.socialFeedEmbedUrl ? (
-          <div className="mt-12 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div className="mx-auto mt-12 max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
             <iframe
               title="Publicaciones recientes de redes sociales"
               src={siteConfig.social.socialFeedEmbedUrl}
-              className="h-[420px] w-full border-0"
+              className="h-[520px] w-full border-0"
               loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
             />
           </div>
         ) : (

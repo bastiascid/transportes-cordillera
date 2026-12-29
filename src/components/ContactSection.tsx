@@ -9,6 +9,8 @@ import {
   Send,
   CheckCircle2,
   MessageSquare,
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
 import { siteConfig, type ContactField } from "@/config/site.config";
 
@@ -21,6 +23,15 @@ function ContactInfoCard({
 }) {
   const displayValue = field.value || field.placeholder;
   const isConfigured = Boolean(field.value);
+  const cleanHrefValue =
+    field.value && field.hrefPrefix === "tel:"
+      ? (() => {
+          const digits = field.value.replace(/[^\d+]/g, "");
+          if (digits.startsWith("+")) return digits;
+          if (digits.length === 9) return `+56${digits}`;
+          return digits;
+        })()
+      : field.value;
 
   return (
     <div className="flex items-start gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
@@ -31,9 +42,9 @@ function ContactInfoCard({
         <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
           {field.label}
         </p>
-        {isConfigured && field.hrefPrefix ? (
+        {isConfigured && field.hrefPrefix && cleanHrefValue ? (
           <a
-            href={`${field.hrefPrefix}${field.value}`}
+            href={`${field.hrefPrefix}${cleanHrefValue}`}
             className="mt-1 block break-words text-sm font-semibold text-brand-navy hover:text-brand-blue"
           >
             {displayValue}
@@ -54,6 +65,9 @@ function ContactInfoCard({
 
 export function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState("");
   const [formData, setFormData] = useState({
     nombre: "",
     correo: "",
@@ -62,9 +76,57 @@ export function ContactSection() {
     mensaje: "",
   });
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (submitting) return;
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const response = await fetch(siteConfig.contact.formEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          nombre: formData.nombre.trim(),
+          correo: formData.correo.trim(),
+          telefono: formData.telefono.trim() || "No indicado",
+          asunto: formData.asunto.trim(),
+          mensaje: formData.mensaje.trim(),
+          _subject: `[Sitio Web] ${formData.asunto.trim()}`,
+          _replyto: formData.correo.trim(),
+          _template: "table",
+          _honey: honeypot,
+        }),
+      });
+
+      const result = (await response.json().catch(() => null)) as {
+        success?: boolean | string;
+        message?: string;
+      } | null;
+
+      if (
+        !response.ok ||
+        result?.success === false ||
+        result?.success === "false"
+      ) {
+        throw new Error(
+          result?.message ||
+            "No fue posible entregar tu mensaje en este momento."
+        );
+      }
+
+      setSubmitted(true);
+    } catch {
+      setSubmitError(
+        `No pudimos enviar el formulario automáticamente en este momento. Por favor intenta nuevamente o escríbenos directamente a ${siteConfig.contact.email.value || "nuestro correo institucional"}.`
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -75,6 +137,8 @@ export function ContactSection() {
       asunto: "",
       mensaje: "",
     });
+    setHoneypot("");
+    setSubmitError(null);
     setSubmitted(false);
   };
 
@@ -137,6 +201,37 @@ export function ContactSection() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
+                <input
+                  type="text"
+                  name="_honey"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
+
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+                  >
+                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+                    <div className="space-y-1">
+                      <p>{submitError}</p>
+                      {siteConfig.contact.email.value && (
+                        <a
+                          href={`mailto:${siteConfig.contact.email.value}?subject=${encodeURIComponent(formData.asunto || "Consulta desde sitio web")}&body=${encodeURIComponent(`Nombre: ${formData.nombre}\nTeléfono: ${formData.telefono || "No indicado"}\n\n${formData.mensaje}`)}`}
+                          className="inline-block font-semibold text-red-800 underline hover:text-red-950"
+                        >
+                          Abrir en tu aplicación de correo
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label
@@ -248,10 +343,20 @@ export function ContactSection() {
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-navy px-6 py-3.5 text-base font-bold text-white shadow-sm transition-all hover:bg-brand-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 sm:w-auto"
+                    disabled={submitting}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-navy px-6 py-3.5 text-base font-bold text-white shadow-sm transition-all hover:bg-brand-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                   >
-                    <Send className="h-4 w-4 text-brand-accent" aria-hidden="true" />
-                    <span>Enviar mensaje</span>
+                    {submitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin text-brand-accent" aria-hidden="true" />
+                        <span>Enviando...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-4 w-4 text-brand-accent" aria-hidden="true" />
+                        <span>Enviar mensaje</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </form>

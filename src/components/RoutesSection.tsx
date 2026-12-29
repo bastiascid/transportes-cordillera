@@ -244,7 +244,9 @@ export function RoutesSection() {
                 <p className="text-xs text-slate-500">
                   Sentido{" "}
                   <strong className="text-brand-navy">
-                    {direction === "outbound" ? "Ida (Oriente → Poniente)" : "Regreso (Poniente → Oriente)"}
+                    {direction === "outbound"
+                      ? selectedService.outboundLabel
+                      : selectedService.returnLabel}
                   </strong>{" "}
                   · OpenStreetMap + Leaflet
                 </p>
@@ -318,7 +320,7 @@ export function RoutesSection() {
             </p>
             <ol className="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-medium text-brand-navy">
               {activeStreets.map((street, idx) => (
-                <li key={street} className="inline-flex items-center gap-2">
+                <li key={`${street}-${idx}`} className="inline-flex items-center gap-2">
                   <span className="rounded-lg bg-brand-sky px-2.5 py-1 font-semibold">
                     {street}
                   </span>

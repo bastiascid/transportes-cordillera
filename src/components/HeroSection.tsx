@@ -15,7 +15,6 @@ export function HeroSection() {
         alt={siteConfig.images.heroBus.alt}
         fill
         priority
-        quality={85}
         sizes="100vw"
         className="object-cover object-center"
       />

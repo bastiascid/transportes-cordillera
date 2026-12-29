@@ -11,6 +11,24 @@ interface RouteMapProps {
   path: [number, number][];
 }
 
+function createPopupElement(
+  label: string,
+  routeCode: string,
+  routeName: string
+): HTMLDivElement {
+  const wrapper = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = label;
+  const br = document.createElement("br");
+  const subtitle = document.createTextNode(
+    `Recorrido ${routeCode} — ${routeName}`
+  );
+  wrapper.appendChild(title);
+  wrapper.appendChild(br);
+  wrapper.appendChild(subtitle);
+  return wrapper;
+}
+
 export function RouteMap({
   routeCode,
   routeName,
@@ -54,6 +72,7 @@ export function RouteMap({
     layerGroup.clearLayers();
 
     const lineColor = direction === "outbound" ? "#0B2545" : "#D97706";
+    const dirLabel = direction === "outbound" ? "Ida" : "Regreso";
 
     const polyline = L.polyline(path, {
       color: lineColor,
@@ -72,9 +91,7 @@ export function RouteMap({
       weight: 3,
       fillOpacity: 1,
     })
-      .bindPopup(
-        `<strong>Inicio (${direction === "outbound" ? "Ida" : "Regreso"})</strong><br/>Recorrido ${routeCode} — ${routeName}`
-      )
+      .bindPopup(createPopupElement(`Inicio (${dirLabel})`, routeCode, routeName))
       .addTo(layerGroup);
 
     L.circleMarker(endPoint, {
@@ -85,7 +102,7 @@ export function RouteMap({
       fillOpacity: 1,
     })
       .bindPopup(
-        `<strong>Término (${direction === "outbound" ? "Ida" : "Regreso"})</strong><br/>Recorrido ${routeCode} — ${routeName}`
+        createPopupElement(`Término (${dirLabel})`, routeCode, routeName)
       )
       .addTo(layerGroup);
 
@@ -93,12 +110,35 @@ export function RouteMap({
   }, [routeCode, routeName, direction, path]);
 
   return (
-    <div
-      ref={containerRef}
-      className="h-[380px] w-full sm:h-[440px] z-0"
-      aria-label={`Mapa interactivo del recorrido ${routeCode} en sentido ${
-        direction === "outbound" ? "ida" : "regreso"
-      }`}
-    />
+    <div className="relative">
+      <div
+        ref={containerRef}
+        className="h-[380px] w-full sm:h-[440px] z-0"
+        aria-label={`Mapa interactivo del recorrido ${routeCode} en sentido ${
+          direction === "outbound" ? "ida" : "regreso"
+        }`}
+      />
+      <div
+        className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-3 rounded-xl bg-white/95 px-3 py-2 text-[11px] font-semibold text-brand-navy shadow-md ring-1 ring-slate-200 backdrop-blur-xs"
+        aria-hidden="true"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-600 ring-2 ring-white" />
+          Inicio
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-red-600 ring-2 ring-white" />
+          Término
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className={`h-1.5 w-4 rounded-full ${
+              direction === "outbound" ? "bg-brand-navy" : "bg-amber-600"
+            }`}
+          />
+          {direction === "outbound" ? "Sentido Ida" : "Sentido Regreso"}
+        </span>
+      </div>
+    </div>
   );
 }

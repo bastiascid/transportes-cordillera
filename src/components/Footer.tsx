@@ -1,12 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MapPin, Phone, Mail, Clock, Shield, X } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
 import { BrandLogo } from "./BrandLogo";
 
+function formatTelHref(phone: string): string {
+  const digits = phone.replace(/[^\d+]/g, "");
+  if (digits.startsWith("+")) return `tel:${digits}`;
+  if (digits.length === 9) return `tel:+56${digits}`;
+  return `tel:${digits}`;
+}
+
 export function Footer() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const triggerButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!privacyOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const triggerEl = triggerButtonRef.current;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPrivacyOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      triggerEl?.focus();
+    };
+  }, [privacyOpen]);
 
   return (
     <footer className="bg-brand-navy-deep text-slate-300" aria-label="Pie de página">
@@ -90,17 +119,33 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
-                <span className="text-xs text-slate-300">
-                  {siteConfig.contact.phone.value ||
-                    siteConfig.contact.phone.placeholder}
-                </span>
+                {siteConfig.contact.phone.value ? (
+                  <a
+                    href={formatTelHref(siteConfig.contact.phone.value)}
+                    className="text-xs text-slate-300 transition-colors hover:text-brand-accent"
+                  >
+                    {siteConfig.contact.phone.value}
+                  </a>
+                ) : (
+                  <span className="text-xs text-slate-300">
+                    {siteConfig.contact.phone.placeholder}
+                  </span>
+                )}
               </li>
               <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
-                <span className="text-xs text-slate-300">
-                  {siteConfig.contact.email.value ||
-                    siteConfig.contact.email.placeholder}
-                </span>
+                {siteConfig.contact.email.value ? (
+                  <a
+                    href={`mailto:${siteConfig.contact.email.value}`}
+                    className="text-xs text-slate-300 transition-colors hover:text-brand-accent"
+                  >
+                    {siteConfig.contact.email.value}
+                  </a>
+                ) : (
+                  <span className="text-xs text-slate-300">
+                    {siteConfig.contact.email.placeholder}
+                  </span>
+                )}
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent" aria-hidden="true" />
@@ -117,6 +162,7 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-400 sm:flex-row">
           <p>{siteConfig.company.copyright}</p>
           <button
+            ref={triggerButtonRef}
             type="button"
             onClick={() => setPrivacyOpen(true)}
             className="inline-flex items-center gap-1.5 font-medium text-slate-300 transition-colors hover:text-white"
@@ -133,6 +179,11 @@ export function Footer() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="privacy-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setPrivacyOpen(false);
+            }
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
         >
           <div className="w-full max-w-lg rounded-2xl bg-white p-6 text-slate-700 shadow-2xl">
@@ -144,6 +195,7 @@ export function Footer() {
                 Aviso de Privacidad
               </h3>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setPrivacyOpen(false)}
                 aria-label="Cerrar aviso de privacidad"
